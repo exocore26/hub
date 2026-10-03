@@ -1,56 +1,49 @@
-# 🚀 MicroSaaS Opportunity Engine (MOE) – Development Summary
+# 🚀 MicroSaaS Opportunity Engine (MOE)
 
-## 1. Objectives
+A small, local-first toolkit that **finds software pain points, scores them, drafts tiny MicroSaaS ideas, and launches and monitors the prototypes** it creates. It runs on a modest laptop with Python's standard library plus `requests`, and a free dashboard on GitHub Pages shows what is running.
 
-* **Systematic Prototyping:** Build a local-first development pipeline to rapidly ideate, stub, and prototype MicroSaaS utilities.
-* **Unified Control Hub:** Interface multiple local Python microservices (ports `9000`–`9003`) with a single GitHub Pages dashboard hosted at `[https://exocore26.github.io/hub/](https://exocore26.github.io/hub/)`.
-* **Zero-Dependency Architecture:** Implement functional MVPs using standard Python libraries (`http.server`, `socketserver`, `threading`, `json`) to maintain low operational overhead.
+> **Status: working proof of concept.** The pipeline runs end to end and has been hardened and tested. None of the prototype apps has a real customer yet, so the next milestone is validation, not more features.
 
----
+## What it does
 
-## 2. Niche & Pain Point Discovery
+1. **Research:** pulls posts from Reddit and Hacker News (configured in `niches.json`) and keeps only those that show a real pain signal.
+2. **Score:** ranks pain points by intent (1 to 5) plus community engagement, and scores each niche's feasibility (0 to 10).
+3. **Ideate:** a local dashboard turns a pain point into a MicroSaaS concept (with an optional local LLM, otherwise a built-in rules engine).
+4. **Scaffold:** one click exports a project folder and gives it a free port.
+5. **Run and monitor:** a hub launches every registered project and reports live status to the dashboard below.
 
-To target real-world user friction, each child utility was defined around a specific user group and workflow bottleneck:
+## The moving parts
 
-| Engine | Target Niche | Core Pain Point Addressed |
-| --- | --- | --- |
-| **Notion PDF Exporter** (`:9000`) | Freelancers & Agencies | Difficulty converting Notion database records into clean, print-ready invoices/PDFs. |
-| **CleanUI Helper** (`:9001`) | Shopify Store Merchants | Cluttered admin dashboards caused by third-party app upsell banners and ecosystem bloat. |
-| **LensFlow Studio** (`:9002`) | Freelance Photographers | Scattered shoot management, call sheet creation, and pre-shoot gear prep. |
-| **SyncBot Engine** (`:9003`) | Notion Power Users | Manual overhead in executing background syncs, client notifications, and webhook tasks. |
+| Part | Where | What it is |
+| :--- | :--- | :--- |
+| Discovery dashboard | `localhost:8080` | Add pain points, solve, export scaffolds |
+| Hub launcher + status API | `127.0.0.1:9100` | Starts child apps, reports status |
+| Child apps | `127.0.0.1:9000` and up | The prototype MicroSaaS apps |
+| This page | GitHub Pages | Static status board that talks to *your own* machine's hub |
 
----
+Everything that does work binds to **loopback only**. See `RUNBOOK.md` for exact commands, file layout, troubleshooting, and the safety model.
 
-## 3. Local Model Architecture & Child Node Generation
+## The prototype apps
 
-* **Local Intelligence Node:** Connected the parent engine framework to an offline, lightweight local AI model (`qwen2.5:0.5b` via Ollama).
-* **Automated Skeleton Generation:** The local model was tasked with generating basic child-node skeletons—creating isolated project directories containing boilerplate standard library `app.py` web servers and structured `README.md` files.
+| App | Niche | Pain point |
+| :--- | :--- | :--- |
+| Notion PDF Exporter | Freelancers and agencies | Turning Notion records into clean, print-ready invoices |
+| CleanUI Helper | Shopify merchants | Dashboard clutter from third-party upsell banners |
+| LensFlow Studio | Freelance photographers | Scattered shoot management and call sheets |
+| SyncBot Engine | Notion power users | Manual sync and notification chores (placeholder page so far) |
 
----
+These are demonstrations with sample data. There is no real Notion integration, hosting, or payment layer yet.
 
-## 4. Human-in-the-Loop (HITL) AI Refinement
+## Roadmap
 
-With the initial project skeletons generated, we engaged in an interactive HITL co-creation session to iteratively build, test, and polish all four micro-utilities:
+- ✅ **Foundation:** research pipeline, scoring, local dashboard, project scaffolding
+- ✅ **Hardening:** loopback binding, output escaping, CSRF protection, input limits, security headers
+- ✅ **Operations:** project registry, hub launcher, live status page, config-driven niches
+- ⏭️ **Validation:** talk to five real people in one niche, pre-sell before building more
+- ⏭️ **Packaging and payments:** a hosted or downloadable product with a free-tier payment link
+- ⏭️ **Engine upgrades:** recurrence tracking across posts, Reddit OAuth, automated tests
 
-1. **Notion Gallery to PDF Exporter (`:9000`):** Refactored into a document formatter with invoice layout rendering and raw HTML print hooks.
-2. **CleanUI Helper for Shopify (`:9001`):** Built an interactive CSS/JS script generator paired with a live, simulated Shopify Admin preview sandbox.
-3. **LensFlow Studio Manager (`:9002`):** Created a unified studio dashboard featuring an active shoot pipeline table, 1-click Markdown call sheet generator, pre-shoot gear checklist, and monthly revenue calculator.
-4. **SyncBot Workflow Engine (`:9003`):** Developed a background automation viewer complete with trigger controls and a simulated real-time event logger.
-5. **Port & Socket Debugging:** Resolved socket binding conflicts (`Errno 98: Address already in use`) across all node servers by configuring `socketserver.TCPServer.allow_reuse_address = True` for instant service restarts.
+## Credits
 
----
-
-## 5. Hub Integration & GitHub Pages Deployment
-
-To unify all four independent local microservices into a single operational interface:
-
-* **CORS Header Injection:** Configured backend request handlers to return Cross-Origin Resource Sharing (`Access-Control-Allow-Origin: *`) headers, allowing browser-based cross-origin calls.
-* **Unified Launcher (`start_hub.py`):** Authored a multi-threaded Python launcher that dynamically loads each project's frontend HTML and serves all four applications concurrently.
-* **GitHub Pages Control Center:** Published a static dashboard (`index.html`) at `[https://exocore26.github.io/hub/](https://exocore26.github.io/hub/)` that polls `http://localhost:9000` through `http://localhost:9003` via standard `fetch()` API calls to display live `● Active` health badges and enable 1-click service access.
-
----
-
-## 🔮 Next Steps
-
-* Add SQLite persistence (`storage.db`) across all child nodes to retain logged shoots, generated rules, and sync execution records.
-* Connect official external REST/GraphQL APIs (Notion, Stripe, Shopify) for live data synchronization.
+Developed in collaboration with Gemini by John Stokes.  
+<sub>Security-audited, hardened &amp; extended with Claude &middot; 3 Oct 2026</sub>
